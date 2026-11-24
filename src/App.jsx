@@ -12,6 +12,16 @@ const THEME = {
   borderSubtle: '#d0cbc1' // Bordure légère interne
 };
 
+const escapeHtml = (str) => {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 const ABBREVIATIONS = {
   "\\bpb\\b": "problème",
   "\\bpbs\\b": "problèmes",
@@ -125,6 +135,8 @@ const TRANSLATIONS = {
     clearConfirm: "Effacer le texte en cours ?",
     savedFeedback: "Session enregistrée dans le navigateur",
     deletedDataFeedback: "Toutes les données locales ont été supprimées",
+    emptyInputError: "Veuillez saisir ou coller vos notes de réunion avant de lancer la structuration.",
+    tooShortInputError: "Veuillez saisir au moins une phrase complète (plus de 3 caractères) à structurer.",
     timerLabel: "Durée",
     dictateBtn: "Dicter",
     dictateStopBtn: "Arrêter",
@@ -215,6 +227,8 @@ const TRANSLATIONS = {
     clearConfirm: "Clear current notes?",
     savedFeedback: "Session saved in browser",
     deletedDataFeedback: "All local data deleted",
+    emptyInputError: "Please enter or paste your meeting notes before structuring.",
+    tooShortInputError: "Please enter at least one complete sentence (more than 3 characters) to structure.",
     timerLabel: "Duration",
     dictateBtn: "Dictate",
     dictateStopBtn: "Stop",
@@ -387,6 +401,7 @@ export default function App() {
   });
   const [hasProcessed, setHasProcessed] = useState(() => items.length > 0);
   const [copyFeedback, setCopyFeedback] = useState('');
+  const [inputError, setInputError] = useState('');
 
   // Tiroir repliable pour Sessions & Participants (laisse la zone de notes tout en haut)
   const [showContextPanel, setShowContextPanel] = useState(false);
@@ -485,6 +500,7 @@ export default function App() {
     setHasProcessed((session.items || []).length > 0);
     setSecondsElapsed(session.duration || 0);
     setIsTimerRunning(false);
+    setInputError('');
   };
 
   const startNewMeetingSession = () => {
@@ -498,6 +514,7 @@ export default function App() {
     setHasProcessed(false);
     setSecondsElapsed(0);
     setIsTimerRunning(false);
+    setInputError('');
   };
 
   const deleteSessionFromHistory = (idToDelete, e) => {
@@ -523,6 +540,7 @@ export default function App() {
     setHasProcessed(false);
     setSecondsElapsed(0);
     setIsTimerRunning(false);
+    setInputError('');
     setMeetingTitle('Compte rendu de réunion');
     showFeedback(t.deletedDataFeedback);
   };
@@ -553,6 +571,7 @@ export default function App() {
         }
       }
       if (transcript) {
+        setInputError('');
         setRawText(prev => {
           const spacer = prev && !prev.endsWith(' ') && !prev.endsWith('\n') ? ' ' : '';
           return prev + spacer + transcript;
@@ -569,6 +588,7 @@ export default function App() {
   };
 
   const insertMarkerInTextarea = (snippet) => {
+    if (inputError) setInputError('');
     const el = notesInputRef.current;
     if (!el) {
       setRawText(prev => prev + snippet);
@@ -586,6 +606,7 @@ export default function App() {
   };
 
   const loadSampleInEditor = () => {
+    setInputError('');
     setParticipants(t.testParticipants);
     setAbsents(t.testAbsents);
     setRawText(t.testText);
@@ -596,6 +617,7 @@ export default function App() {
     setRawText('');
     setItems([]);
     setHasProcessed(false);
+    setInputError('');
   };
 
   const cleanAndFormatSentence = (str) => {
@@ -765,7 +787,11 @@ export default function App() {
 
   const handleProcess = () => {
     const currentText = rawText;
-    if (!currentText.trim()) return;
+    if (!currentText.trim()) {
+      setInputError('empty');
+      if (notesInputRef.current) notesInputRef.current.focus();
+      return;
+    }
 
     // Détection automatique d'une date de réunion citée dans les notes (ex: "réunion du 12")
     let detectedTitle = meetingTitle;
@@ -791,6 +817,14 @@ export default function App() {
       .split(/[\.\n;\!\?]+/)
       .map(s => s.replace(/\{\{DOT\}\}/g, '.').trim())
       .filter(s => s.length > 3);
+
+    if (rawSegments.length === 0) {
+      setInputError('tooShort');
+      if (notesInputRef.current) notesInputRef.current.focus();
+      return;
+    }
+
+    setInputError('');
 
     const activeKeywords = KEYWORDS[lang];
 
@@ -951,18 +985,22 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
     const risks = items.filter(i => i.category === 'risks');
     const summary = items.filter(i => i.category === 'summary');
 
+    const safeTitle = escapeHtml(meetingTitle);
+    const safeParticipants = escapeHtml(participants);
+    const safeAbsents = escapeHtml(absents);
+
     const renderBadgesDocx = (item) => {
       const badges = [];
-      if (item.assignee) badges.push(`Resp : <u>${item.assignee}</u>`);
-      if (item.deadline) badges.push(`${getDateLabel(item.category)} : <u>${item.deadline}</u>`);
-      if (item.budget) badges.push(`Budget : <u>${item.budget}</u>`);
+      if (item.assignee) badges.push(`Resp : <u>${escapeHtml(item.assignee)}</u>`);
+      if (item.deadline) badges.push(`${getDateLabel(item.category)} : <u>${escapeHtml(item.deadline)}</u>`);
+      if (item.budget) badges.push(`Budget : <u>${escapeHtml(item.budget)}</u>`);
       return badges.length > 0
         ? `<div style="font-size:10pt; color:#4a4a54; margin-top:4px;">${badges.join(' &nbsp;|&nbsp; ')}</div>`
         : '';
     };
 
     const formatDocxItem = (item) => {
-      let txt = item.text;
+      let txt = escapeHtml(item.text);
       if (txt.includes(' : ')) {
         const parts = txt.split(' : ');
         txt = `<b style="text-decoration:underline;">${parts[0]} :</b> <span style="font-weight:${item.isBold ? 'bold' : 'normal'};">${parts.slice(1).join(' : ')}</span>`;
@@ -978,21 +1016,21 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
         <meta charset='utf-8'>
-        <title>${meetingTitle}</title>
+        <title>${safeTitle}</title>
       </head>
       <body style="font-family: Arial, Helvetica, sans-serif; color: #1c1c21; line-height: 1.5;">
         <div style="border: 2px solid #1c1c21; background-color: #f4f1ea; padding: 16px; margin-bottom: 24px;">
           <div style="font-size: 9pt; font-weight: bold; color: #c84b31; text-transform: uppercase;">COMPTE RENDU DE RÉUNION • MEETCLEAN</div>
-          <h1 style="margin: 4px 0 6px 0; font-size: 18pt; color: #1c1c21;">${meetingTitle}</h1>
+          <h1 style="margin: 4px 0 6px 0; font-size: 18pt; color: #1c1c21;">${safeTitle}</h1>
           <div style="font-size: 10pt; color: #4a4a54;">
             <b>Date d'édition :</b> ${dateStr}${secondsElapsed > 0 ? ` &nbsp;|&nbsp; <b>Durée :</b> ${formatTimer(secondsElapsed)}` : ''} &nbsp;|&nbsp; <b>${actions.length} Action(s)</b> &nbsp;|&nbsp; <b>${decisions.length} Décision(s)</b> &nbsp;|&nbsp; <b>${risks.length} Vigilance(s)</b>
           </div>
-          ${participants.trim() ? `<div style="font-size: 10pt; color: #1c1c21; margin-top: 6px;"><b>Présents :</b> ${participants}</div>` : ''}
-          ${absents.trim() ? `<div style="font-size: 10pt; color: #4a4a54; margin-top: 2px;"><b>Excusés / Absents :</b> ${absents}</div>` : ''}
+          ${participants.trim() ? `<div style="font-size: 10pt; color: #1c1c21; margin-top: 6px;"><b>Présents :</b> ${safeParticipants}</div>` : ''}
+          ${absents.trim() ? `<div style="font-size: 10pt; color: #4a4a54; margin-top: 2px;"><b>Excusés / Absents :</b> ${safeAbsents}</div>` : ''}
         </div>
 
         <h2 style="font-size: 13pt; color: #c84b31; border-bottom: 2px solid #c84b31; padding-bottom: 4px; text-transform: uppercase;">
-          01. <u>${t.categories.actions.label}</u> (${actions.length})
+1. <u>${t.categories.actions.label}</u> (${actions.length})
         </h2>
         ${actions.length > 0 ? actions.map(i => `
           <div style="background-color: #fdf3f1; border-left: 4px solid #c84b31; padding: 8px 12px; margin-bottom: 8px;">
@@ -1002,7 +1040,7 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
         `).join('') : `<p style="color:#666; font-style:italic;">${t.emptyCategory}</p>`}
 
         <h2 style="font-size: 13pt; color: #15803d; border-bottom: 2px solid #15803d; padding-bottom: 4px; text-transform: uppercase; margin-top: 20px;">
-          02. <u>${t.categories.decisions.label}</u> (${decisions.length})
+02. <u>${t.categories.decisions.label}</u> (${decisions.length})
         </h2>
         ${decisions.length > 0 ? decisions.map(i => `
           <div style="background-color: #f0fdf4; border-left: 4px solid #15803d; padding: 8px 12px; margin-bottom: 8px;">
@@ -1012,7 +1050,7 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
         `).join('') : `<p style="color:#666; font-style:italic;">${t.emptyCategory}</p>`}
 
         <h2 style="font-size: 13pt; color: #b91c1c; border-bottom: 2px solid #b91c1c; padding-bottom: 4px; text-transform: uppercase; margin-top: 20px;">
-          03. <u>${t.categories.risks.label}</u> (${risks.length})
+03. <u>${t.categories.risks.label}</u> (${risks.length})
         </h2>
         ${risks.length > 0 ? risks.map(i => `
           <div style="background-color: #fef2f2; border-left: 4px solid #b91c1c; padding: 8px 12px; margin-bottom: 8px;">
@@ -1022,7 +1060,7 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
         `).join('') : `<p style="color:#666; font-style:italic;">${t.emptyCategory}</p>`}
 
         <h2 style="font-size: 13pt; color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; text-transform: uppercase; margin-top: 20px;">
-          04. <u>${t.categories.summary.label}</u> (${summary.length})
+04. <u>${t.categories.summary.label}</u> (${summary.length})
         </h2>
         ${summary.length > 0 ? summary.map(i => `
           <div style="background-color: #eff6ff; border-left: 4px solid #1d4ed8; padding: 8px 12px; margin-bottom: 8px;">
@@ -1058,13 +1096,17 @@ ${summary.length > 0 ? summary.map(i => `- ${mdFormat(i)}`).join('\n') : `_${t.e
     const risks = items.filter(i => i.category === 'risks');
     const summary = items.filter(i => i.category === 'summary');
 
+    const safeTitle = escapeHtml(meetingTitle);
+    const safeParticipants = escapeHtml(participants);
+    const safeAbsents = escapeHtml(absents);
+
     const plainText = `${lang === 'fr' ? 'Bonjour à tous,\n\nVeuillez trouver ci-dessous le compte rendu structuré de notre réunion :' : 'Hello everyone,\n\nPlease find below the structured minutes from our meeting:'}
 
 ==================================================
 ${meetingTitle.toUpperCase()} (${dateStr}${secondsElapsed > 0 ? ` — Durée : ${formatTimer(secondsElapsed)}` : ''})
 ${participants.trim() ? `Présents : ${participants.trim()}\n` : ''}${absents.trim() ? `Excusés : ${absents.trim()}\n` : ''}==================================================
 
-01. ${t.categories.actions.label} (${actions.length})
+1. ${t.categories.actions.label} (${actions.length})
 --------------------------------------------------
 ${actions.length > 0 ? actions.map(i => `${i.done ? '[x]' : '[ ]'} ${i.text}${i.assignee ? ` | Resp : ${i.assignee}` : ''}${i.deadline ? ` | Échéance : ${i.deadline}` : ''}${i.budget ? ` | Budget : ${i.budget}` : ''}`).join('\n') : `- ${t.emptyCategory}`}
 
@@ -1085,19 +1127,19 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
     const renderHtmlBadges = (item) => {
       const badges = [];
       if (item.assignee) {
-        badges.push(`<span style="display:inline-block; background-color:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:700; margin-right:6px;">Resp : <u>${item.assignee}</u></span>`);
+        badges.push(`<span style="display:inline-block; background-color:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:700; margin-right:6px;">Resp : <u>${escapeHtml(item.assignee)}</u></span>`);
       }
       if (item.deadline) {
-        badges.push(`<span style="display:inline-block; background-color:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:700; margin-right:6px;">${getDateLabel(item.category)} : <u>${item.deadline}</u></span>`);
+        badges.push(`<span style="display:inline-block; background-color:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:700; margin-right:6px;">${getDateLabel(item.category)} : <u>${escapeHtml(item.deadline)}</u></span>`);
       }
       if (item.budget) {
-        badges.push(`<span style="display:inline-block; background-color:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:800;">Budget : <u>${item.budget}</u></span>`);
+        badges.push(`<span style="display:inline-block; background-color:#dcfce7; color:#166534; border:1px solid #bbf7d0; padding:2px 8px; border-radius:3px; font-size:12px; font-weight:800;">Budget : <u>${escapeHtml(item.budget)}</u></span>`);
       }
       return badges.length > 0 ? `<div style="margin-top:6px;">${badges.join(' ')}</div>` : '';
     };
 
     const formatRichItem = (item) => {
-      const text = item.text;
+      const text = escapeHtml(item.text);
       let inner = text;
       if (text.includes(' : ')) {
         const parts = text.split(' : ');
@@ -1116,15 +1158,15 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
 
   <div style="border: 2px solid #1c1c21; background-color: #f4f1ea; padding: 16px 20px; margin-bottom: 20px;">
     <div style="font-size: 11px; font-weight: 800; color: #c84b31; letter-spacing: 1px; text-transform: uppercase;">COMPTE RENDU DE RÉUNION • MEETCLEAN</div>
-    <h1 style="margin: 4px 0 6px 0; font-size: 20px; color: #1c1c21;">${meetingTitle}</h1>
+    <h1 style="margin: 4px 0 6px 0; font-size: 20px; color: #1c1c21;">${safeTitle}</h1>
     <div style="font-size: 12px; color: #4a4a54;">Date : ${dateStr}${secondsElapsed > 0 ? ` &nbsp;|&nbsp; <strong>Durée :</strong> ${formatTimer(secondsElapsed)}` : ''} &nbsp;|&nbsp; <strong>${actions.length} Action(s)</strong> &nbsp;|&nbsp; <strong>${decisions.length} Décision(s)</strong> &nbsp;|&nbsp; <strong>${risks.length} Point(s) de vigilance</strong></div>
-    ${participants.trim() ? `<div style="font-size: 12px; color: #1c1c21; margin-top: 8px; padding-top: 6px; border-top: 1px solid #d0cbc1;"><strong>Présents :</strong> ${participants}</div>` : ''}
-    ${absents.trim() ? `<div style="font-size: 12px; color: #4a4a54; margin-top: 2px;"><strong>Excusés / Absents :</strong> ${absents}</div>` : ''}
+    ${participants.trim() ? `<div style="font-size: 12px; color: #1c1c21; margin-top: 8px; padding-top: 6px; border-top: 1px solid #d0cbc1;"><strong>Présents :</strong> ${safeParticipants}</div>` : ''}
+    ${absents.trim() ? `<div style="font-size: 12px; color: #4a4a54; margin-top: 2px;"><strong>Excusés / Absents :</strong> ${safeAbsents}</div>` : ''}
   </div>
 
   <div style="margin-bottom: 22px;">
     <h2 style="font-size: 15px; color: #c84b31; border-bottom: 2px solid #c84b31; padding-bottom: 5px; margin: 0 0 12px 0; text-transform: uppercase;">
-      01. <u>${t.categories.actions.label}</u> (${actions.length})
+1. <u>${t.categories.actions.label}</u> (${actions.length})
     </h2>
     ${actions.length > 0 ? actions.map(i => `
       <div style="background-color: #fdf3f1; border-left: 4px solid #c84b31; padding: 10px 14px; margin-bottom: 8px;">
@@ -1138,7 +1180,7 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
 
   <div style="margin-bottom: 22px;">
     <h2 style="font-size: 15px; color: #15803d; border-bottom: 2px solid #15803d; padding-bottom: 5px; margin: 0 0 12px 0; text-transform: uppercase;">
-      02. <u>${t.categories.decisions.label}</u> (${decisions.length})
+02. <u>${t.categories.decisions.label}</u> (${decisions.length})
     </h2>
     ${decisions.length > 0 ? decisions.map(i => `
       <div style="background-color: #f0fdf4; border-left: 4px solid #15803d; padding: 10px 14px; margin-bottom: 8px;">
@@ -1150,7 +1192,7 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
 
   <div style="margin-bottom: 22px;">
     <h2 style="font-size: 15px; color: #b91c1c; border-bottom: 2px solid #b91c1c; padding-bottom: 5px; margin: 0 0 12px 0; text-transform: uppercase;">
-      03. <u>${t.categories.risks.label}</u> (${risks.length})
+03. <u>${t.categories.risks.label}</u> (${risks.length})
     </h2>
     ${risks.length > 0 ? risks.map(i => `
       <div style="background-color: #fef2f2; border-left: 4px solid #b91c1c; padding: 10px 14px; margin-bottom: 8px;">
@@ -1162,7 +1204,7 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
 
   <div style="margin-bottom: 22px;">
     <h2 style="font-size: 15px; color: #1d4ed8; border-bottom: 2px solid #1d4ed8; padding-bottom: 5px; margin: 0 0 12px 0; text-transform: uppercase;">
-      04. <u>${t.categories.summary.label}</u> (${summary.length})
+04. <u>${t.categories.summary.label}</u> (${summary.length})
     </h2>
     ${summary.length > 0 ? summary.map(i => `
       <div style="background-color: #eff6ff; border-left: 4px solid #1d4ed8; padding: 10px 14px; margin-bottom: 8px;">
@@ -1211,6 +1253,7 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // PAGE CONFIDENTIALITÉ & MENTIONS LÉGALES
@@ -1539,14 +1582,18 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
             ref={notesInputRef}
             rows={6}
             value={rawText}
-            onChange={(e) => setRawText(e.target.value)}
+            aria-invalid={Boolean(inputError)}
+            onChange={(e) => {
+              setRawText(e.target.value);
+              if (inputError) setInputError('');
+            }}
             placeholder={t.placeholderInput}
             style={{
               width: '100%',
               padding: '14px',
               background: THEME.bg,
               color: THEME.ink,
-              border: `1.5px solid ${THEME.border}`,
+              border: `1.5px solid ${inputError ? THEME.accent : THEME.border}`,
               fontSize: '0.95rem',
               boxSizing: 'border-box',
               lineHeight: '1.55',
@@ -1555,6 +1602,12 @@ ${lang === 'fr' ? 'Bien cordialement,' : 'Best regards,'}`;
               resize: 'vertical'
             }}
           />
+
+          {inputError && (
+            <p role="alert" style={{ color: THEME.accent, fontSize: '0.82rem', fontWeight: '700', margin: '8px 0 0 0' }}>
+              {inputError === 'empty' ? t.emptyInputError : t.tooShortInputError}
+            </p>
+          )}
           
           <button 
             type="button"
@@ -2041,26 +2094,26 @@ Attention : blocage ou retard sur [sujet technique].`}
 
       {/* Pied de page sobre avec suppression rapide des données locales */}
       <footer style={{ borderTop: `2px solid ${THEME.border}`, backgroundColor: THEME.surface, textAlign: 'center', padding: '24px 20px', color: THEME.inkMuted, fontSize: '0.84rem', display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }} className="no-print">
-  <span style={{ fontWeight: '700', color: THEME.ink }}>{t.footer}</span>
-  <span>•</span>
-  <a href="/modele-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Modèle de compte rendu</a>
-  <span>•</span>
-  <a href="/exemple-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Exemples</a>
-  <span>•</span>
-  <a href="/guide-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Guide pratique</a>
-  <span>•</span>
-  <a href="/plan-d-action-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Plan d'action</a>
-  <span>•</span>
-  <a href="/privacy" onClick={(e) => navigateTo('/privacy', e)} style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>{t.privacyLink}</a>
-  <span>•</span>
-  <button
-    type="button"
-    onClick={handleDeleteAllLocalData}
-    style={{ background: 'transparent', border: 'none', color: THEME.inkMuted, textDecoration: 'underline', cursor: 'pointer', fontSize: '0.84rem', padding: 0, fontFamily: 'inherit' }}
-  >
-    {t.deleteAllDataBtn}
-  </button>
-</footer>
+        <span style={{ fontWeight: '700', color: THEME.ink }}>{t.footer}</span>
+        <span>•</span>
+        <a href="/modele-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Modèle de compte rendu</a>
+        <span>•</span>
+        <a href="/exemple-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Exemples</a>
+        <span>•</span>
+        <a href="/guide-compte-rendu-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Guide pratique</a>
+        <span>•</span>
+        <a href="/plan-d-action-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Plan d'action</a>
+        <span>•</span>
+        <a href="/privacy" onClick={(e) => navigateTo('/privacy', e)} style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>{t.privacyLink}</a>
+        <span>•</span>
+        <button
+          type="button"
+          onClick={handleDeleteAllLocalData}
+          style={{ background: 'transparent', border: 'none', color: THEME.inkMuted, textDecoration: 'underline', cursor: 'pointer', fontSize: '0.84rem', padding: 0, fontFamily: 'inherit' }}
+        >
+          {t.deleteAllDataBtn}
+        </button>
+      </footer>
 
     </div>
   );
