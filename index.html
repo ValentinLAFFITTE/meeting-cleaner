@@ -9,14 +9,14 @@
 
     <!-- Favicon officiel pour Google Search -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="https://meetclean.app/favicon.svg" sizes="48x48 96x96" />
-    <link rel="shortcut icon" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/icon-512.png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     
     <!-- SEO Principal (Calibré < 60 car. pour le titre et < 155 car. pour la description) -->
     <title>Générateur de compte rendu de réunion gratuit – MeetClean</title>
     <meta name="description" content="Collez vos notes en vrac, obtenez un compte rendu structuré : actions, décisions, risques. Gratuit, sans compte, sans IA, dans votre navigateur." />
     <meta name="author" content="Valentin Laffitte" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
     <link rel="canonical" href="https://meetclean.app/" />
 
@@ -29,6 +29,7 @@
     <meta property="og:image" content="https://meetclean.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MeetClean — Générateur de compte rendu de réunion gratuit" />
     <meta property="og:locale" content="fr_FR" />
 
     <!-- Twitter Cards -->
@@ -71,10 +72,8 @@
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8413572558669192" crossorigin="anonymous"></script>
 
-    <!-- Polices -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Police Inter auto-hébergée (via @fontsource, importée dans src/main.jsx) :
+         aucune requête vers Google Fonts, donc aucune transmission d'adresse IP à un tiers sans consentement (RGPD). -->
     
     <style>
       *, *::before, *::after {
@@ -89,10 +88,10 @@
         margin: 0;
         background-color: #f4f1ea;
         color: #1c1c21;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
       }
       ::selection {
-        background-color: #c84b31;
+        background-color: #b5432c;
         color: #ffffff;
       }
     </style>

@@ -28,3 +28,27 @@ npm run dev
 
 # Compiler pour la production
 npm run build
+
+# Lancer les tests du moteur et des exports
+npm test
+```
+
+## Structure du code
+
+```
+src/
+  App.jsx                 état de l'application et éditeur
+  theme.js / i18n.js      couleurs et textes FR / EN
+  lib/parser.js           moteur de structuration (pur, testé)
+  lib/exporters.js        exports Markdown, Word, e-mail
+  components/             LegalPage, PrintView, InfoSections, AdSlot, SiteFooter, AutoResizeTextarea
+```
+
+## Conformité (France / UE)
+
+- **Police Inter auto-hébergée** (`@fontsource-variable/inter`) : aucun appel à Google Fonts, donc aucune adresse IP transmise à Google sans consentement.
+- **Mentions légales & politique de confidentialité** : `src/components/LegalPage.jsx`, accessibles sur `/mentions-legales` (et `/privacy`).
+  ⚠️ Remplir l'objet `LEGAL` (statut, adresse, e-mail, téléphone, SIRET) avant la mise en production.
+- **Cookies publicitaires** : le consentement est géré par le message RGPD de Google (AdSense > Confidentialité et messages), qui doit être **activé** pour l'UE. Le lien « Gérer les cookies » en pied de page le réaffiche.
+- **Dictée vocale** : l'utilisateur est informé que l'audio peut partir chez l'éditeur du navigateur *avant* l'activation du micro.
+- **En-têtes de sécurité** : définis dans `vercel.json`.

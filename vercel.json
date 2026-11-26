@@ -15,8 +15,44 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!sitemap\\.xml|robots\\.txt|ads\\.txt|favicon\\.svg|apple-touch-icon\\.png|og-image\\.png|guide-compte-rendu-reunion|modele-compte-rendu-reunion|exemple-compte-rendu-reunion|plan-d-action-reunion).*)",
+      "source": "/((?!sitemap\\.xml|robots\\.txt|ads\\.txt|favicon\\.svg|apple-touch-icon\\.png|og-image\\.png|icon-512\\.png|assets/|guide-compte-rendu-reunion|modele-compte-rendu-reunion|exemple-compte-rendu-reunion|plan-d-action-reunion).*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
