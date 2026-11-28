@@ -7,13 +7,13 @@
 //  - RGPD art. 13 : le responsable de traitement doit être identifiable et joignable.
 const LEGAL = {
   editorName: 'Valentin Laffitte',
-  editorStatus: '',      // ex : « Entrepreneur individuel (micro-entreprise) » ou « Particulier »
+  editorStatus: 'Particulier',      // ex : « Entrepreneur individuel (micro-entreprise) » ou « Particulier »
   siret: '',             // ex : « 123 456 789 00012 » (laisser vide si aucun)
-  address: '',           // adresse postale (une domiciliation est acceptée)
-  email: '',             // adresse de contact, utilisée aussi pour l'exercice des droits RGPD
-  phone: '',             // numéro de téléphone (obligatoire pour un éditeur professionnel)
+  address: '97 Place Alphonse Laveran',           // adresse postale (une domiciliation est acceptée)
+  email: 'machalosite@gmail.com',             // adresse de contact, utilisée aussi pour l'exercice des droits RGPD
+  phone: '06 07 22 54 65',             // numéro de téléphone (obligatoire pour un éditeur professionnel)
   publicationDirector: 'Valentin Laffitte',
-  lastUpdate: '27 novembre 2026'
+  lastUpdate: '28 novembre 2026'
 };
 
 const ACCENT = '#b5432c';
@@ -43,7 +43,7 @@ const TRACKERS = [
 
 const A = ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT, fontWeight: 600 }}>{children}</a>;
 
-export default function LegalPage({ onBack, onDeleteData, onManageCookies, deleteLabel }) {
+export default function LegalPage({ onDeleteData, onManageCookies, deleteLabel }) {
   const contact = LEGAL.email
     ? <a href={`mailto:${LEGAL.email}`} style={{ color: ACCENT, fontWeight: 600 }}>{LEGAL.email}</a>
     : <Field value="" />;
@@ -51,7 +51,7 @@ export default function LegalPage({ onBack, onDeleteData, onManageCookies, delet
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#f4f1ea', color: INK, padding: '40px 20px' }}>
       <main style={{ maxWidth: '780px', margin: '0 auto', backgroundColor: '#ffffff', border: `2px solid ${INK}`, padding: '32px', boxShadow: `4px 4px 0px ${INK}` }}>
-        <a href="/" onClick={onBack} style={{ color: ACCENT, fontWeight: '700', textDecoration: 'none', fontSize: '0.9rem' }}>
+        <a href="/" style={{ color: ACCENT, fontWeight: '700', textDecoration: 'none', fontSize: '0.9rem' }}>
           ← Retour au générateur MeetClean
         </a>
         <h1 style={{ fontSize: '1.8rem', marginTop: '20px', marginBottom: '8px', letterSpacing: '-0.02em' }}>
@@ -249,7 +249,7 @@ export default function LegalPage({ onBack, onDeleteData, onManageCookies, delet
         </P>
 
         <div style={{ marginTop: '36px', paddingTop: '20px', borderTop: '1px solid #d0cbc1' }}>
-          <a href="/" onClick={onBack} style={{ backgroundColor: INK, color: '#ffffff', padding: '10px 18px', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem', display: 'inline-block' }}>
+          <a href="/" style={{ backgroundColor: INK, color: '#ffffff', padding: '10px 18px', textDecoration: 'none', fontWeight: '600', fontSize: '0.9rem', display: 'inline-block' }}>
             ← Retourner au générateur de compte rendu
           </a>
         </div>

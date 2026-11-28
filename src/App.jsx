@@ -4,13 +4,12 @@ import { TRANSLATIONS } from './i18n.js';
 import { parseNotes } from './lib/parser.js';
 import { formatTimer, dateLabel, generateMarkdown as buildMarkdown, buildWordHtml, buildEmail, downloadFile } from './lib/exporters.js';
 import AutoResizeTextarea from './components/AutoResizeTextarea.jsx';
-import LegalPage from './components/LegalPage.jsx';
+import { clearLocalData, openCookieSettings as openCmp } from './lib/privacy.js';
 import PrintView from './components/PrintView.jsx';
 import { BeforeAfter, GuideAndFaq } from './components/InfoSections.jsx';
 import AdSlot from './components/AdSlot.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 
-const LEGAL_PATHS = ['/privacy', '/mentions-legales'];
 
 export default function App() {
   const [lang, setLang] = useState('fr');
@@ -18,20 +17,6 @@ export default function App() {
   const recognitionRef = useRef(null);
   const notesInputRef = useRef(null);
 
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
-
-  useEffect(() => {
-    const handlePopState = () => setCurrentPath(window.location.pathname);
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  const navigateTo = (path, e) => {
-    if (e) e.preventDefault();
-    window.history.pushState({}, '', path);
-    setCurrentPath(path);
-    window.scrollTo(0, 0);
-  };
 
   const [activeSessionId, setActiveSessionId] = useState(() => localStorage.getItem('meeting_activeSessionId') || `session-${Date.now()}`);
   const [meetingTitle, setMeetingTitle] = useState(() => localStorage.getItem('meeting_title') || 'Compte rendu de réunion');
@@ -108,9 +93,7 @@ export default function App() {
   // AdSense : un seul push par emplacement affiché (évite l'erreur "already have ads" en StrictMode).
   // Le dépôt de cookies publicitaires reste conditionné au choix fait dans le bandeau CMP Google.
   const adRef = useRef(null);
-  const isLegalPage = LEGAL_PATHS.includes(currentPath);
   useEffect(() => {
-    if (isLegalPage) return;
     const ins = adRef.current;
     if (!ins || ins.dataset.adPushed) return;
     ins.dataset.adPushed = '1';
@@ -119,20 +102,10 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-  }, [isLegalPage]);
+  }, []);
 
   // Réouvre le bandeau de consentement Google (retrait du consentement aussi simple que son recueil — CNIL)
-  const openCookieSettings = () => {
-    const fc = window.googlefc;
-    if (fc && typeof fc.showRevocationMessage === 'function') {
-      fc.showRevocationMessage();
-    } else if (fc && Array.isArray(fc.callbackQueue)) {
-      fc.callbackQueue.push(() => fc.showRevocationMessage && fc.showRevocationMessage());
-      showFeedback(t.cookiesUnavailable);
-    } else {
-      showFeedback(t.cookiesUnavailable);
-    }
-  };
+  const openCookieSettings = () => openCmp(() => showFeedback(t.cookiesUnavailable));
 
   const showFeedback = (msg) => {
     setCopyFeedback(msg);
@@ -195,15 +168,7 @@ export default function App() {
 
   const handleDeleteAllLocalData = () => {
     if (!window.confirm(t.deleteAllConfirm)) return;
-    localStorage.removeItem('meeting_activeSessionId');
-    localStorage.removeItem('meeting_rawText');
-    localStorage.removeItem('meeting_rawHtml');
-    localStorage.removeItem('meeting_title');
-    localStorage.removeItem('meeting_participants');
-    localStorage.removeItem('meeting_absents');
-    localStorage.removeItem('meeting_items');
-    localStorage.removeItem('meeting_savedSessions');
-    localStorage.removeItem('meeting_dictationInfoAck');
+    clearLocalData();
     setSavedSessions([]);
     setParticipants('');
     setAbsents('');
@@ -414,25 +379,6 @@ export default function App() {
     navigator.clipboard.writeText(generateMarkdown());
     showFeedback(lang === 'fr' ? "Copié en Markdown" : "Markdown copied");
   };
-
-  // PAGE MENTIONS LÉGALES / CONFIDENTIALITÉ / COOKIES
-  if (isLegalPage) {
-    return (
-      <>
-        <LegalPage
-          onBack={(e) => navigateTo('/', e)}
-          onDeleteData={handleDeleteAllLocalData}
-          onManageCookies={openCookieSettings}
-          deleteLabel={t.deleteAllDataBtn}
-        />
-        {copyFeedback && (
-          <div role="status" style={{ position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)', background: THEME.ink, color: THEME.surface, padding: '10px 16px', fontSize: '0.85rem', fontWeight: 700, maxWidth: '90vw', zIndex: 50 }}>
-            {copyFeedback}
-          </div>
-        )}
-      </>
-    );
-  }
 
   const toolBtnStyle = {
     background: THEME.surface,
@@ -1068,7 +1014,6 @@ export default function App() {
 
       <SiteFooter
         t={t}
-        onNavigate={navigateTo}
         onManageCookies={openCookieSettings}
         onDeleteData={handleDeleteAllLocalData}
       />

@@ -24,6 +24,24 @@ body {
   }
 }
 
+/* Zones tactiles d'au moins 24 px (WCAG 2.5.8 / ergonomie mobile évaluée par Google) */
+button,
+select {
+  min-height: 28px;
+  min-width: 28px;
+}
+footer a,
+footer button,
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+main > a:first-child {
+  display: inline-block;
+  padding: 6px 0;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

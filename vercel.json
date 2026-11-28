@@ -11,12 +11,11 @@
       ],
       "destination": "https://meetclean.app/:path*",
       "permanent": true
-    }
-  ],
-  "rewrites": [
+    },
     {
-      "source": "/((?!sitemap\\.xml|robots\\.txt|ads\\.txt|favicon\\.svg|apple-touch-icon\\.png|og-image\\.png|icon-512\\.png|assets/|guide-compte-rendu-reunion|modele-compte-rendu-reunion|exemple-compte-rendu-reunion|plan-d-action-reunion).*)",
-      "destination": "/index.html"
+      "source": "/privacy",
+      "destination": "/mentions-legales",
+      "permanent": true
     }
   ],
   "headers": [
@@ -54,5 +53,6 @@
         }
       ]
     }
-  ]
+  ],
+  "trailingSlash": false
 }

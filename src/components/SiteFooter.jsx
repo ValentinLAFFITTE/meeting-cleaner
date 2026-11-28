@@ -1,7 +1,7 @@
 import { THEME } from '../theme.js';
 
 // Pied de page : pages guides, mentions légales, cookies, suppression des données locales
-export default function SiteFooter({ t, onNavigate, onManageCookies, onDeleteData }) {
+export default function SiteFooter({ t, onManageCookies, onDeleteData }) {
   return (
     <footer style={{ borderTop: `2px solid ${THEME.border}`, backgroundColor: THEME.surface, textAlign: 'center', padding: '24px 20px', color: THEME.inkMuted, fontSize: '0.84rem', display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }} className="no-print">
       <span style={{ fontWeight: '700', color: THEME.ink }}>{t.footer}</span>
@@ -14,7 +14,7 @@ export default function SiteFooter({ t, onNavigate, onManageCookies, onDeleteDat
       <span>•</span>
       <a href="/plan-d-action-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Plan d'action</a>
       <span>•</span>
-      <a href="/mentions-legales" onClick={(e) => onNavigate('/mentions-legales', e)} style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>{t.privacyLink}</a>
+      <a href="/mentions-legales" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>{t.privacyLink}</a>
       <span>•</span>
       <button
         type="button"
