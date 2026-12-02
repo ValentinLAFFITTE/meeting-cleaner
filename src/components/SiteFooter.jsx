@@ -14,6 +14,10 @@ export default function SiteFooter({ t, onManageCookies, onDeleteData }) {
       <span>•</span>
       <a href="/plan-d-action-reunion" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Plan d'action</a>
       <span>•</span>
+      <a href="/a-propos" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>À propos</a>
+      <span>•</span>
+      <a href="/contact" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>Contact</a>
+      <span>•</span>
       <a href="/mentions-legales" style={{ color: THEME.inkMuted, textDecoration: 'underline' }}>{t.privacyLink}</a>
       <span>•</span>
       <button
