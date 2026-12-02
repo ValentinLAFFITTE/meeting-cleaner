@@ -145,7 +145,7 @@ export default function LegalPage({ onDeleteData, onManageCookies, deleteLabel }
         <H2 id="cookies">3. Cookies et publicité (Google AdSense)</H2>
         <P>
           Pour que l'outil reste gratuit, des annonces sont diffusées par Google Ireland Ltd / Google LLC (AdSense).
-          Lors de votre première visite, un bandeau de consentement géré par Google (CMP certifiée IAB TCF v2.2) vous permet
+          Lors de votre première visite, un bandeau de consentement géré par Google (plateforme de gestion du consentement certifiée Google / IAB TCF) vous permet
           d'<strong>accepter ou de refuser</strong> les cookies publicitaires, aussi simplement l'un que l'autre.
           Si vous refusez, aucun cookie publicitaire n'est déposé à des fins de personnalisation ; des annonces non personnalisées ou limitées peuvent s'afficher.
           Fermer le bandeau ou continuer à naviguer ne vaut pas acceptation.
