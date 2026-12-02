@@ -404,7 +404,7 @@ export default function App() {
     }}>
       
       {/* Barre supérieure sobre type studio d'édition + CHRONOMÈTRE RELIÉ AU DOCUMENT */}
-      <nav style={{ borderBottom: `2px solid ${THEME.border}`, backgroundColor: THEME.surface, padding: '12px 20px' }} className="no-print">
+      <nav aria-label="Navigation principale" style={{ borderBottom: `2px solid ${THEME.border}`, backgroundColor: THEME.surface, padding: '12px 20px' }} className="no-print">
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <span style={{ backgroundColor: THEME.ink, color: THEME.surface, fontWeight: '800', padding: '4px 10px', fontSize: '0.95rem', letterSpacing: '0.04em' }}>
@@ -427,7 +427,7 @@ export default function App() {
                 type="button"
                 aria-label={isTimerRunning ? t.timerPauseAria : t.timerStartAria}
                 onClick={() => setIsTimerRunning(!isTimerRunning)}
-                style={{ background: isTimerRunning ? THEME.accent : THEME.ink, color: THEME.surface, border: 'none', padding: '2px 7px', fontSize: '0.7rem', fontWeight: '800', cursor: 'pointer' }}
+                style={{ background: isTimerRunning ? THEME.accent : THEME.ink, color: THEME.surface, border: 'none', padding: '8px 12px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}
               >
                 {isTimerRunning ? t.timerPause : t.timerStart}
               </button>
@@ -436,14 +436,18 @@ export default function App() {
                   type="button"
                   aria-label={t.timerResetAria}
                   onClick={() => { setIsTimerRunning(false); setSecondsElapsed(0); }}
-                  style={{ background: 'transparent', color: THEME.inkMuted, border: 'none', padding: '0 3px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}
+                  style={{ background: 'transparent', color: THEME.inkMuted, border: 'none', padding: '8px 10px', fontSize: '0.9rem', fontWeight: '800', cursor: 'pointer' }}
                 >
                   ×
                 </button>
               )}
             </div>
 
-            <a href="#guide-methodo" style={{ color: THEME.ink, fontSize: '0.85rem', fontWeight: '600', textDecoration: 'none' }}>
+            <a href="/guide-compte-rendu-reunion" style={{ color: THEME.ink, fontSize: '0.85rem', fontWeight: '600', textDecoration: 'none', padding: '8px 0' }}>
+              Guides
+            </a>
+
+            <a href="#guide-methodo" style={{ color: THEME.ink, fontSize: '0.85rem', fontWeight: '600', textDecoration: 'none', padding: '8px 0' }}>
               {t.aboutLink}
             </a>
 
@@ -452,7 +456,7 @@ export default function App() {
                 type="button"
                 aria-label="Passer l'interface en français"
                 onClick={() => setLang('fr')} 
-                style={{ background: lang === 'fr' ? THEME.ink : THEME.surface, color: lang === 'fr' ? THEME.surface : THEME.ink, border: 'none', padding: '4px 10px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: '700' }}
+                style={{ background: lang === 'fr' ? THEME.ink : THEME.surface, color: lang === 'fr' ? THEME.surface : THEME.ink, border: 'none', padding: '10px 14px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700' }}
               >
                 FR
               </button>
@@ -460,7 +464,7 @@ export default function App() {
                 type="button"
                 aria-label="Switch interface to English"
                 onClick={() => setLang('en')} 
-                style={{ background: lang === 'en' ? THEME.ink : THEME.surface, color: lang === 'en' ? THEME.surface : THEME.ink, border: 'none', padding: '4px 10px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: '700' }}
+                style={{ background: lang === 'en' ? THEME.ink : THEME.surface, color: lang === 'en' ? THEME.surface : THEME.ink, border: 'none', padding: '10px 14px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700' }}
               >
                 EN
               </button>
