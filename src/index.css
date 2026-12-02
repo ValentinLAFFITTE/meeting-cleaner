@@ -77,3 +77,19 @@ main > a:first-child {
     width: 100% !important;
   }
 }
+
+/* Lien d'évitement : visible uniquement au focus clavier (WCAG 2.4.1) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #1c1c21;
+  color: #ffffff;
+  padding: 10px 14px;
+  z-index: 1000;
+  font-weight: 700;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}

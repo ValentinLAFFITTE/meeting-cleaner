@@ -403,6 +403,8 @@ export default function App() {
       justifyContent: 'space-between'
     }}>
       
+      <a href="#contenu-principal" className="skip-link no-print">Aller au contenu</a>
+
       {/* Barre supérieure sobre type studio d'édition + CHRONOMÈTRE RELIÉ AU DOCUMENT */}
       <nav aria-label="Navigation principale" style={{ borderBottom: `2px solid ${THEME.border}`, backgroundColor: THEME.surface, padding: '12px 20px' }} className="no-print">
         <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -484,7 +486,7 @@ export default function App() {
       </header>
 
       {/* Conteneur central épuré */}
-      <main style={{ maxWidth: '880px', width: '100%', margin: '0 auto', padding: '12px 20px 48px 20px', boxSizing: 'border-box' }}>
+      <main id="contenu-principal" style={{ maxWidth: '880px', width: '100%', margin: '0 auto', padding: '12px 20px 48px 20px', boxSizing: 'border-box' }}>
         
         {/* 1. BOÎTE DE SAISIE DES NOTES TOUT EN HAUT (Action immédiate) */}
         <div className="no-print" style={{ background: THEME.surface, padding: '22px', border: `2px solid ${THEME.border}`, boxShadow: `4px 4px 0px ${THEME.border}` }}>
