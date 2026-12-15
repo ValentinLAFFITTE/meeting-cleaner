@@ -1,3 +1,5 @@
+import { THEME } from '../theme.js';
+
 // Page « Mentions légales, confidentialité & cookies » (droit français / RGPD)
 //
 // ⚠️ À COMPLÉTER AVANT MISE EN PRODUCTION : renseignez les champs vides de LEGAL.
@@ -16,9 +18,9 @@ const LEGAL = {
   lastUpdate: '28 novembre 2026'
 };
 
-const ACCENT = '#b5432c';
-const INK = '#1c1c21';
-const MUTED = '#4a4a54';
+const ACCENT = THEME.accent;
+const INK = THEME.ink;
+const MUTED = THEME.inkMuted;
 
 const Field = ({ value }) =>
   value ? <>{value}</> : <strong style={{ color: '#b91c1c' }}>[À COMPLÉTER]</strong>;

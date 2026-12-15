@@ -1,12 +1,25 @@
 /* Styles globaux — thème « Papier crème » (cohérent avec index.html) */
+/* Variables du thème (miroir de src/theme.js) */
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-alt: #eae6df;
+  --ink: #1c1c21;
+  --ink-muted: #4a4a54;
+  --accent: #b5432c;
+  --border-subtle: #d0cbc1;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background-color: #f4f1ea;
-  color: #1c1c21;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -21,6 +34,70 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hiérarchie typographique : titres resserrés et plus affirmés */
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+
+/* États interactifs (les styles en ligne ne peuvent pas porter :hover / :active) */
+button, select, summary, a {
+  transition: filter 0.15s ease, transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+button:not(:disabled):hover {
+  filter: brightness(0.94);
+  cursor: pointer;
+}
+button:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Apparition douce du contenu principal */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+main > * {
+  animation: fade-up 0.35s ease both;
+}
+
+/* Mobile : cibles tactiles de 44 px et champs à 16 px (évite le zoom automatique d'iOS) */
+@media (pointer: coarse) {
+  button,
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 640px) {
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+  main {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 7vw, 2rem) !important;
   }
 }
 
@@ -83,7 +160,7 @@ main > a:first-child {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: #1c1c21;
+  background: var(--ink);
   color: #ffffff;
   padding: 10px 14px;
   z-index: 1000;

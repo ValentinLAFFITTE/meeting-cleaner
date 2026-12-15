@@ -99,8 +99,8 @@ export default function App() {
     ins.dataset.adPushed = '1';
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // Bloqueur de publicité : silencieux
     }
   }, []);
 

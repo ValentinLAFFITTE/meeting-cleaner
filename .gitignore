@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets et réglages locaux (ne jamais committer)
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.vercel
